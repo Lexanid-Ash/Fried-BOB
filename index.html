@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collage Maker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="toolbar">
+    <a class="brand" href="#" aria-label="Collage Maker home">
+      <span class="brand-icon"><i></i><i></i><i></i><i></i></span>
+      <strong>Collage Maker</strong>
+    </a>
+
+    <div class="toolbar-actions">
+      <button class="icon-button" id="undoButton" title="Undo" aria-label="Undo" disabled>↶</button>
+      <button class="icon-button" id="redoButton" title="Redo" aria-label="Redo" disabled>↷</button>
+      <button class="secondary-button" id="clearButton">Clear</button>
+      <button class="video-button" id="openVideoButton">▶ Make video</button>
+      <button class="primary-button" id="downloadButton">Download page</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <label class="upload-button" for="fileInput">
+        <span>＋</span>
+        <strong>Upload photos</strong>
+      </label>
+      <input id="fileInput" type="file" accept="image/*,.zip,application/zip" multiple hidden>
+      <div class="upload-progress" id="uploadProgress" hidden>
+        <progress id="uploadProgressBar" max="100" value="0"></progress>
+        <span id="uploadProgressText">Preparing…</span>
+      </div>
+
+      <section class="panel" id="filterPanel">
+        <h2>Timeline</h2>
+        <label class="filter-label">Year
+          <select id="yearFilter"><option value="all">All years</option></select>
+        </label>
+        <label class="filter-label">Month
+          <select id="monthFilter">
+            <option value="all">All months</option>
+            <option value="0">January</option>
+            <option value="1">February</option>
+            <option value="2">March</option>
+            <option value="3">April</option>
+            <option value="4">May</option>
+            <option value="5">June</option>
+            <option value="6">July</option>
+            <option value="7">August</option>
+            <option value="8">September</option>
+            <option value="9">October</option>
+            <option value="10">November</option>
+            <option value="11">December</option>
+          </select>
+        </label>
+        <label class="filter-label">Date &amp; time
+          <select id="dateSort">
+            <option value="oldest">Oldest first</option>
+            <option value="newest">Newest first</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>Layout</h2>
+        <div class="layouts" id="layouts">
+          <button class="layout active" data-layout="scrapbook" aria-label="Scrapbook layout" title="Scrapbook">
+            <span class="scrapbook-layout"><i></i><i></i><i></i><i></i></span>
+          </button>
+          <button class="layout" data-layout="grid" aria-label="Grid layout">
+            <span class="grid-layout"><i></i><i></i><i></i><i></i></span>
+          </button>
+          <button class="layout" data-layout="large" aria-label="Large left layout">
+            <span class="large-layout"><i></i><i></i><i></i></span>
+          </button>
+          <button class="layout" data-layout="columns" aria-label="Three columns layout">
+            <span class="columns-layout"><i></i><i></i><i></i></span>
+          </button>
+          <button class="layout" data-layout="rows" aria-label="Three rows layout">
+            <span class="rows-layout"><i></i><i></i><i></i></span>
+          </button>
+          <button class="layout" data-layout="featured" aria-label="Featured layout">
+            <span class="featured-layout"><i></i><i></i><i></i><i></i><i></i></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Canvas</h2>
+        <label class="control-label">Color
+          <input id="canvasColor" type="color" value="#ffffff">
+        </label>
+        <label class="control-label">Spacing
+          <input id="spacing" type="range" min="0" max="32" value="8">
+          <output id="spacingValue">8 px</output>
+        </label>
+        <label class="control-label">Corner radius
+          <input id="radius" type="range" min="0" max="32" value="8">
+          <output id="radiusValue">8 px</output>
+        </label>
+      </section>
+
+      <section class="panel" id="pagesPanel">
+        <h2>Readable pages</h2>
+        <label class="filter-label">Photos per page
+          <select id="pageSize">
+            <option value="12" selected>12 · large</option>
+            <option value="24">24 · balanced</option>
+            <option value="48">48 · dense</option>
+            <option value="all">All · large tiles (scroll)</option>
+          </select>
+        </label>
+        <div class="page-navigation">
+          <button id="previousPage" type="button" aria-label="Previous collage page">‹</button>
+          <span id="pageStatus">Page 1 of 1</span>
+          <button id="nextPage" type="button" aria-label="Next collage page">›</button>
+        </div>
+        <button id="downloadPagesButton" class="pages-download" type="button">Download all pages · ZIP</button>
+        <progress id="pagesProgress" max="100" value="0" hidden></progress>
+        <p id="pagesStatus" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" id="photoPanel">
+        <h2>Photos <span id="photoCount">0</span></h2>
+        <div class="photo-list" id="photoList"></div>
+      </section>
+
+    </aside>
+
+    <section class="stage-wrap">
+      <div class="stage-controls">
+        <button id="zoomOut" aria-label="Zoom out">−</button>
+        <span id="zoomValue">80%</span>
+        <button id="zoomIn" aria-label="Zoom in">＋</button>
+      </div>
+      <div class="stage-scroll">
+        <div class="canvas" id="canvas" aria-label="Collage canvas">
+          <div class="empty-state" id="emptyState">
+            <span>▧</span>
+            <strong>Start your collage</strong>
+            <p>Upload photos or drag them here</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="videoDialog">
+    <section class="video-modal" aria-labelledby="videoTitle">
+      <header>
+        <div><h2 id="videoTitle">Make a recap video</h2><p>Make a vertical, short-form memory recap.</p></div>
+        <button id="closeVideoButton" type="button" aria-label="Close">×</button>
+      </header>
+      <label class="video-field">Recap
+        <select id="videoScope">
+          <option value="all" selected>All photos</option>
+          <option value="year">Selected year</option>
+          <option value="month">Selected month</option>
+          <option value="filtered">All currently filtered photos</option>
+        </select>
+      </label>
+      <label class="video-field">Photo display time
+        <select id="videoDuration">
+          <option value="0.05">0.05 sec · flash speed</option>
+          <option value="0.1" selected>0.1 sec · fast recap</option>
+          <option value="0.25">0.25 sec</option>
+          <option value="0.5">0.5 sec</option>
+          <option value="1">1 sec</option>
+          <option value="2">2 sec</option>
+        </select>
+      </label>
+      <p class="video-note">All photos are included by default, even if some have no date. On supported browsers, fast offline encoding builds the video without waiting for playback time; display time only changes how long each photo stays onscreen. Your photos stay on this device.</p>
+      <progress id="videoProgress" max="100" value="0" hidden></progress>
+      <p id="videoStatus" class="video-status" aria-live="polite"></p>
+      <footer>
+        <button id="cancelVideoButton" class="secondary-button" type="button">Cancel</button>
+        <button id="generateVideoButton" class="primary-button" type="button">Create recap</button>
+      </footer>
+    </section>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="script.js?v=14"></script>
+</body>
+</html>
